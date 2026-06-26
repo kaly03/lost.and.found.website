@@ -101,7 +101,8 @@ const app = {
 
     // ── Activity log ─────────────────────────────────────────
     async addActivity(action, details) {
-        const entry = { id: Date.now(), timestamp: new Date().toISOString(), action, details };
+        const adminName = this.currentAdmin ? this.currentAdmin.name : 'System';
+        const entry = { id: Date.now(), timestamp: new Date().toISOString(), action, details, admin: adminName };
         this.activityLog.unshift(entry);
         if (this.activityLog.length > 100) this.activityLog = this.activityLog.slice(0, 100);
         try { await storage.saveActivityEntry(entry); } catch(e) { console.error('Activity log error:', e); }
@@ -219,7 +220,7 @@ const app = {
         const mobileBtn  = document.querySelector('.mobile-menu-btn');
         if (mobileMenu) mobileMenu.classList.remove('active');
         if (mobileBtn)  mobileBtn.setAttribute('aria-expanded', 'false');
-        if (page === 'admin') this.isAdminAuthenticated = false;
+        if (page === 'admin') { this.isAdminAuthenticated = false; this.currentAdmin = null; this.activeAdminTab = 'pending'; }
         window.scrollTo({ top: 0, behavior: 'smooth' });
         this.render();
     },
@@ -557,15 +558,53 @@ const app = {
         if (this.confirmCallback) { this.confirmCallback(false); this.confirmCallback = null; }
     },
 
+    // ── Admin tabs ────────────────────────────────────────────
+    activeAdminTab: 'pending',
+    switchAdminTab(tab) {
+        this.activeAdminTab = tab;
+        document.getElementById('mainContent').innerHTML = renderers.renderAdminFull(tab);
+    },
+
     // ── Admin login ───────────────────────────────────────────
+    currentAdmin: null,
+
     attachAdminLoginListeners() {
-        document.getElementById('adminLoginForm').addEventListener('submit', (e) => {
+        document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
             e.preventDefault();
-            const pw = document.getElementById('adminPassword').value;
-            if (pw === this.ADMIN_PASSWORD) { this.isAdminAuthenticated = true; this.render(); }
-            else { document.getElementById('loginError').classList.remove('hidden'); document.getElementById('adminPassword').value = ''; document.getElementById('adminPassword').focus(); }
+            const username = document.getElementById('adminUsername').value.trim();
+            const password = document.getElementById('adminPassword').value;
+            const btn = document.querySelector('#adminLoginForm button[type="submit"]');
+            btn.disabled = true;
+            btn.textContent = '⏳ Checking...';
+            try {
+                const admin = await storage.loginAdmin(username, password);
+                if (admin) {
+                    this.isAdminAuthenticated = true;
+                    this.currentAdmin = admin;
+                    storage.saveAdminSession(admin);
+                    this.render();
+                } else {
+                    document.getElementById('loginError').classList.remove('hidden');
+                    document.getElementById('adminPassword').value = '';
+                    document.getElementById('adminPassword').focus();
+                    btn.disabled = false;
+                    btn.textContent = '🔒 Login to Admin Panel';
+                }
+            } catch (err) {
+                console.error('Login error:', err);
+                this.showToast('Login failed. Please try again.', 'error');
+                btn.disabled = false;
+                btn.textContent = '🔒 Login to Admin Panel';
+            }
         });
         document.getElementById('adminPassword').addEventListener('input', () => document.getElementById('loginError').classList.add('hidden'));
+    },
+
+    logoutAdmin() {
+        this.isAdminAuthenticated = false;
+        this.currentAdmin = null;
+        storage.clearAdminSession();
+        this.navigate('home');
     },
 
     togglePasswordVisibility() {

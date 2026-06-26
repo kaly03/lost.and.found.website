@@ -11,9 +11,15 @@ const renderers = {
         return `
             <div class="hero card">
                 <div class="hero-content">
-                    <div class="hero-icon" aria-hidden="true"> <h1>Welcome to</h1></div>
-                    <h1>Creekside's Lost & Found</h1>
-                    <p>Help reunite lost items with their owners</p>
+                    <div style="display: inline-flex; align-items: center; gap: 0.75rem; background: rgba(255,255,255,0.15); 
+                        padding: 0.5rem 1.25rem; border-radius: 2rem; margin-bottom: 1.5rem;
+                        border: 2px solid rgba(255,255,255,0.3);">
+                        <span style="font-size: 1.5rem;">🏰</span>
+                        <span style="font-size: 1.1rem; font-weight: 800; letter-spacing: 2px; text-transform: uppercase;">KnightTrack</span>
+                    </div>
+                    <h1 style="font-size: 3rem; margin-bottom: 0.5rem;">Creekside's Lost & Found</h1>
+                    <p style="font-size: 1rem; opacity: 0.8; margin-bottom: 0.5rem;">Powered by KnightTrack — Creekside High School</p>
+                    <p style="font-size: 1.3rem; margin-bottom: 2.5rem; opacity: 0.95;">Help reunite lost items with their owners</p>
                     <div class="hero-buttons">
                         <button class="btn btn-secondary" onclick="app.navigate('submit')" aria-label="Report a found item">
                             ➕ Report Found Item
@@ -422,35 +428,42 @@ const renderers = {
                     <div class="text-center mb-4">
                         <div style="width: 6rem; height: 6rem; background: linear-gradient(135deg, var(--primary-light) 0%, #93c5fd 100%); 
                             border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; 
-                            font-size: 3rem; box-shadow: var(--shadow-xl);" aria-hidden="true">🛡️</div>
+                            font-size: 3rem; box-shadow: var(--shadow-xl);">🛡️</div>
                         <h2 style="font-size: 2.25rem; font-weight: 800; margin-bottom: 0.75rem;">Admin Access</h2>
-                        <p style="color: var(--gray-600); font-size: 1.05rem;">Enter password to access the admin dashboard</p>
+                        <p style="color: var(--gray-600); font-size: 1.05rem;">Sign in to access the KnightTrack admin dashboard</p>
                     </div>
                     <form id="adminLoginForm">
                         <div class="form-group">
+                            <label for="adminUsername" class="form-label">Username</label>
+                            <input type="text" id="adminUsername" class="form-input" placeholder="Enter your username" required>
+                        </div>
+                        <div class="form-group">
                             <label for="adminPassword" class="form-label">Password</label>
                             <div style="position: relative;">
-                                <input type="password" id="adminPassword" class="form-input" placeholder="Enter admin password" required aria-required="true">
-                                <button type="button" id="togglePassword" 
+                                <input type="password" id="adminPassword" class="form-input" placeholder="Enter your password" required>
+                                <button type="button" id="togglePassword"
                                     style="position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); 
                                     background: none; border: none; cursor: pointer; font-size: 0.875rem; 
                                     color: var(--primary); font-weight: 600; text-decoration: underline;"
-                                    onclick="app.togglePasswordVisibility()" aria-label="Show password">Show</button>
+                                    onclick="app.togglePasswordVisibility()">Show</button>
                             </div>
                             <div id="loginError" class="hidden" style="color: var(--danger); font-size: 0.95rem; margin-top: 0.75rem; 
                                 padding: 0.75rem; background: var(--danger-light); border-radius: 0.5rem; font-weight: 600;" role="alert">
-                                ⚠️ Incorrect password. Please try again.
+                                ⚠️ Incorrect username or password. Please try again.
                             </div>
                         </div>
-                        <button type="submit" class="btn btn-primary" style="width: 100%; margin-bottom: 1.5rem;" aria-label="Login to admin panel">
+                        <button type="submit" class="btn btn-primary" style="width: 100%; margin-bottom: 1.5rem;">
                             🔒 Login to Admin Panel
                         </button>
                         <div style="background: linear-gradient(135deg, var(--gray-50) 0%, var(--gray-100) 100%); 
-                            padding: 1.25rem; border-radius: 1rem; border: 2px solid var(--gray-200); box-shadow: var(--shadow);">
-                            <p style="font-size: 0.875rem; color: var(--gray-700); text-align: center; margin-bottom: 0.5rem;"><strong>🔐 Demo Credentials</strong></p>
-                            <p style="font-size: 0.95rem; text-align: center; font-family: monospace; background: white; padding: 0.75rem; border-radius: 0.5rem; font-weight: 600;">
-                                Password: ${app.ADMIN_PASSWORD}
+                            padding: 1.25rem; border-radius: 1rem; border: 2px solid var(--gray-200);">
+                            <p style="font-size: 0.875rem; font-weight: 700; color: var(--gray-700); text-align: center; margin-bottom: 0.75rem;">
+                                🔐 Demo Credentials
                             </p>
+                            <div style="display: flex; justify-content: space-between; background: white; padding: 0.75rem 1rem; border-radius: 0.5rem; font-family: monospace; font-size: 0.9rem; font-weight: 600;">
+                                <span>Username: <span style="color: var(--primary);">admin</span></span>
+                                <span>Password: <span style="color: var(--primary);">admin123</span></span>
+                            </div>
                         </div>
                     </form>
                 </div>
@@ -459,153 +472,180 @@ const renderers = {
     },
 
     renderAdmin() {
-        const pendingItems = app.items.filter(i => i.status === 'pending');
-        const approvedItems = app.items.filter(i => i.status === 'approved');
+        return renderers.renderAdminFull(app.activeAdminTab || 'pending');
+    },
+
+    renderAdminFull(tab) {
+        const pendingItems    = app.items.filter(i => i.status === 'pending');
+        const approvedItems   = app.items.filter(i => i.status === 'approved');
         const itemsWithClaims = approvedItems.filter(i => i.claims && i.claims.length > 0);
 
+        const tabs = [
+            { id: 'pending',   label: '⏳ Pending'   },
+            { id: 'approved',  label: '✅ Approved'  },
+            { id: 'claims',    label: '📧 Claims'    },
+            { id: 'analytics', label: '📊 Analytics' },
+            { id: 'data',      label: '💾 Data'      },
+        ];
+
+        let tabContent = '';
+
+        if (tab === 'pending') {
+            tabContent = pendingItems.length === 0 ? `
+                <div class="card empty-state">
+                    <div class="empty-icon">✅</div>
+                    <p style="font-size: 1.125rem;">No pending items — all caught up!</p>
+                </div>
+            ` : pendingItems.map(item => `
+                <div class="admin-item-card">
+                    <div style="display: flex; gap: 1.5rem; flex-wrap: wrap;">
+                        <div style="flex: 1; min-width: 280px;">
+                            <h3 style="font-size: 1.25rem; font-weight: 800; margin-bottom: 0.75rem;">${item.itemName}</h3>
+                            <div style="display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 0.75rem; font-size: 0.9rem; color: var(--gray-600);">
+                                <span>📂 ${item.category}</span>
+                                <span>📍 ${item.location}</span>
+                                <span>📅 ${item.date}</span>
+                            </div>
+                            <div style="background: var(--gray-50); padding: 1rem; border-radius: 0.75rem; margin-bottom: 0.75rem; border: 2px solid var(--gray-200);">
+                                <p style="font-size: 0.9rem; color: var(--gray-700); line-height: 1.6;">${item.description}</p>
+                            </div>
+                            <p style="font-size: 0.875rem; color: var(--gray-500);">👤 ${item.finderName} — ${item.finderContact}</p>
+                            ${item.image ? `<img src="${item.image}" alt="Photo" style="max-width: 280px; width: 100%; border-radius: 0.75rem; margin-top: 0.75rem; box-shadow: var(--shadow);">` : ''}
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 0.75rem; min-width: 150px;">
+                            <button class="btn btn-success" onclick="app.approveItem(${item.id})" style="justify-content: center;">✓ Approve</button>
+                            <button class="btn btn-danger"  onclick="app.rejectItem(${item.id})"  style="justify-content: center;">✕ Reject</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+        } else if (tab === 'approved') {
+            tabContent = approvedItems.length === 0 ? `
+                <div class="card empty-state"><div class="empty-icon">📦</div><p>No approved items yet</p></div>
+            ` : `<div class="items-grid">${approvedItems.map(item => `
+                <div class="admin-item-card" style="border-left-color: var(--success);">
+                    <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem;">${item.itemName}</h3>
+                    <p style="font-size: 0.875rem; color: var(--gray-600); margin-bottom: 0.5rem;">📍 ${item.location} • 📅 ${item.date}</p>
+                    <p style="font-size: 0.875rem; color: var(--gray-600); margin-bottom: 0.75rem; line-height: 1.5;">${item.description.substring(0, 90)}${item.description.length > 90 ? '...' : ''}</p>
+                    ${item.claims && item.claims.length > 0 ? `<div class="badge badge-warning" style="margin-bottom: 0.75rem;">📧 ${item.claims.length} claim${item.claims.length > 1 ? 's' : ''}</div>` : ''}
+                    <button class="btn btn-danger btn-sm" onclick="app.deleteApprovedItem(${item.id})" style="width: 100%; justify-content: center;">🗑️ Delete Item</button>
+                </div>
+            `).join('')}</div>`;
+
+        } else if (tab === 'claims') {
+            tabContent = itemsWithClaims.length === 0 ? `
+                <div class="card empty-state">
+                    <div class="empty-icon">✉️</div>
+                    <p>No items with pending claims</p>
+                    <p style="margin-top: 0.5rem; font-size: 0.875rem; color: var(--gray-500);">Claims appear here when students submit them</p>
+                </div>
+            ` : itemsWithClaims.map(item => `
+                <div class="admin-item-card" style="border-left-color: var(--purple);">
+                    <h3 style="font-size: 1.25rem; font-weight: 800; margin-bottom: 0.25rem;">${item.itemName}</h3>
+                    <p style="font-size: 0.875rem; color: var(--gray-600); margin-bottom: 1rem;">📍 ${item.location} • 📅 ${item.date}</p>
+                    ${item.claims.map(claim => `
+                        <div class="claim-card" style="margin-bottom: 0.75rem;">
+                            <div style="display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;">
+                                <div style="flex: 1; min-width: 250px;">
+                                    <p style="font-weight: 700; margin-bottom: 0.25rem;">${claim.claimerName} <span style="font-weight: 400; color: var(--gray-500); font-size: 0.875rem;">• ID: ${claim.studentId}</span></p>
+                                    <p style="font-size: 0.875rem; color: var(--gray-600); margin-bottom: 0.5rem;">📧 ${claim.claimerEmail}</p>
+                                    <div style="background: white; padding: 0.75rem; border-radius: 0.5rem; border: 2px solid var(--primary-light); margin-bottom: 0.5rem;">
+                                        <p style="font-size: 0.875rem; font-weight: 700; color: var(--primary); margin-bottom: 0.25rem;">🔍 Verification:</p>
+                                        <p style="font-size: 0.875rem; color: var(--gray-700); line-height: 1.5;">${claim.description}</p>
+                                    </div>
+                                    <span class="badge ${claim.status === 'approved' ? 'badge-success' : 'badge-warning'}">
+                                        ${claim.status === 'approved' ? '✅' : '⏳'} ${claim.status.toUpperCase()}
+                                    </span>
+                                </div>
+                                ${claim.status === 'pending' ? `
+                                    <div style="display: flex; flex-direction: column; gap: 0.5rem; min-width: 140px;">
+                                        <button class="btn btn-success btn-sm" onclick="app.approveClaim(${item.id}, ${claim.id})" style="justify-content: center;">✓ Approve</button>
+                                        <button class="btn btn-danger btn-sm"  onclick="app.rejectClaim(${item.id}, ${claim.id})"  style="justify-content: center;">✕ Reject</button>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `).join('');
+
+        } else if (tab === 'analytics') {
+            tabContent = renderers.renderAdminAnalytics() + renderers.renderActivityLog();
+
+        } else if (tab === 'data') {
+            tabContent = `
+                <div class="card card-body">
+                    <h2 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 1.5rem;">💾 Data Management</h2>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem;">
+                        <div style="background: linear-gradient(135deg, var(--primary-light) 0%, #93c5fd 100%); padding: 1.5rem; border-radius: 1rem; border: 2px solid var(--primary);">
+                            <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem; color: #1e40af;">📥 Export Data</h3>
+                            <p style="font-size: 0.875rem; color: #1e3a8a; margin-bottom: 1rem;">Download all items and claims as a backup JSON file.</p>
+                            <button class="btn btn-primary" onclick="app.exportData()" style="width: 100%; justify-content: center;">📥 Export All Data</button>
+                        </div>
+                        <div style="background: linear-gradient(135deg, var(--success-light) 0%, #6ee7b7 100%); padding: 1.5rem; border-radius: 1rem; border: 2px solid var(--success);">
+                            <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem; color: #065f46;">📤 Import Data</h3>
+                            <p style="font-size: 0.875rem; color: #064e3b; margin-bottom: 1rem;">Restore from a backup file. Merges with existing data.</p>
+                            <input type="file" id="importFile" accept=".json" style="display: none;" onchange="app.importData(event)">
+                            <button class="btn btn-success" onclick="document.getElementById('importFile').click()" style="width: 100%; justify-content: center;">📤 Import Data</button>
+                        </div>
+                        <div style="background: linear-gradient(135deg, var(--danger-light) 0%, #fca5a5 100%); padding: 1.5rem; border-radius: 1rem; border: 2px solid var(--danger);">
+                            <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem; color: #991b1b;">🗑️ Reset System</h3>
+                            <p style="font-size: 0.875rem; color: #7f1d1d; margin-bottom: 1rem;">Delete all data permanently. Cannot be undone!</p>
+                            <button class="btn btn-danger" onclick="app.resetSystem()" style="width: 100%; justify-content: center;">🗑️ Reset All Data</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
         return `
+            <!-- Admin Header Banner -->
             <div class="admin-header">
-                <h1 style="font-size: 2.5rem; font-weight: 900; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 1rem; position: relative; z-index: 1;">
-                    <span aria-hidden="true">🛡️</span> Admin Dashboard
-                </h1>
-                <p style="opacity: 0.95; font-size: 1.125rem; position: relative; z-index: 1;">Manage submissions, claims, and approve items</p>
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; position: relative; z-index: 1; flex-wrap: wrap; gap: 1rem;">
+                    <div>
+                        <h1 style="font-size: 2.5rem; font-weight: 900; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 1rem;">
+                            <span>🛡️</span> Admin Dashboard
+                        </h1>
+                        <p style="opacity: 0.95; font-size: 1.125rem; margin-bottom: 0;">
+                            Logged in as <strong>${app.currentAdmin ? app.currentAdmin.name : 'Admin'}</strong>
+                        </p>
+                    </div>
+                    <button onclick="app.logoutAdmin()" 
+                        style="background: rgba(255,255,255,0.2); border: 2px solid rgba(255,255,255,0.4); 
+                        color: white; padding: 0.6rem 1.25rem; border-radius: 0.75rem; 
+                        cursor: pointer; font-weight: 700; font-size: 0.95rem; transition: all 0.2s;"
+                        onmouseover="this.style.background='rgba(255,255,255,0.3)'"
+                        onmouseout="this.style.background='rgba(255,255,255,0.2)'">
+                        🚪 Logout
+                    </button>
+                </div>
                 <div class="admin-stats">
                     <div class="stat-card"><span class="stat-number">${pendingItems.length}</span><span class="stat-label">⏳ Pending Items</span></div>
                     <div class="stat-card"><span class="stat-number">${approvedItems.length}</span><span class="stat-label">✅ Approved Items</span></div>
                     <div class="stat-card"><span class="stat-number">${itemsWithClaims.length}</span><span class="stat-label">📧 Items with Claims</span></div>
+                    <div class="stat-card"><span class="stat-number">${app.items.length}</span><span class="stat-label">📦 Total Items</span></div>
                 </div>
             </div>
 
-            ${renderers.renderAdminAnalytics()}
-
-            <div class="card" style="margin-bottom: 3rem;">
-                <div class="card-body">
-                    <h2 style="font-size: 1.75rem; font-weight: 800; margin-bottom: 1.5rem;">💾 Data Management</h2>
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
-                        <div style="background: linear-gradient(135deg, var(--primary-light) 0%, #93c5fd 100%); padding: 1.5rem; border-radius: 1rem; border: 2px solid var(--primary);">
-                            <h3 style="font-size: 1.125rem; font-weight: 700; margin-bottom: 0.75rem; color: #1e40af;">📥 Export Data</h3>
-                            <p style="font-size: 0.875rem; color: #1e3a8a; margin-bottom: 1rem;">Download all items and claims as a backup file. Keep your data safe!</p>
-                            <button class="btn btn-primary" onclick="app.exportData()" style="width: 100%;">📥 Export All Data (JSON)</button>
-                        </div>
-                        <div style="background: linear-gradient(135deg, var(--success-light) 0%, #6ee7b7 100%); padding: 1.5rem; border-radius: 1rem; border: 2px solid var(--success);">
-                            <h3 style="font-size: 1.125rem; font-weight: 700; margin-bottom: 0.75rem; color: #065f46;">📤 Import Data</h3>
-                            <p style="font-size: 0.875rem; color: #064e3b; margin-bottom: 1rem;">Restore data from a backup file. This will merge with existing data.</p>
-                            <input type="file" id="importFile" accept=".json" style="display: none;" onchange="app.importData(event)">
-                            <button class="btn btn-success" onclick="document.getElementById('importFile').click()" style="width: 100%;">📤 Import Data from File</button>
-                        </div>
-                        <div style="background: linear-gradient(135deg, var(--danger-light) 0%, #fca5a5 100%); padding: 1.5rem; border-radius: 1rem; border: 2px solid var(--danger);">
-                            <h3 style="font-size: 1.125rem; font-weight: 700; margin-bottom: 0.75rem; color: #991b1b;">🔄 Reset System</h3>
-                            <p style="font-size: 0.875rem; color: #7f1d1d; margin-bottom: 1rem;">Clear all data and start fresh. This action cannot be undone!</p>
-                            <button class="btn btn-danger" onclick="app.resetSystem()" style="width: 100%;">🗑️ Reset All Data</button>
-                        </div>
-                    </div>
-                    <div class="info-banner" style="margin-top: 1.5rem;">
-                        <p style="font-size: 0.875rem; margin: 0;">💡 <strong>Tip:</strong> Export your data regularly as a backup. If you switch browsers or clear cache, you can restore all your data using the import feature.</p>
-                    </div>
-                </div>
+            <!-- Tabs -->
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.5rem;">
+                ${tabs.map(t => `
+                    <button onclick="app.switchAdminTab('${t.id}')"
+                        style="padding: 0.75rem 1.5rem; border-radius: 0.75rem;
+                        border: 2px solid ${tab === t.id ? 'var(--primary)' : 'var(--gray-200)'};
+                        background: ${tab === t.id ? 'var(--primary)' : 'white'};
+                        color: ${tab === t.id ? 'white' : 'var(--gray-700)'};
+                        font-weight: 700; cursor: pointer; font-size: 0.95rem;
+                        box-shadow: ${tab === t.id ? 'var(--shadow-lg)' : 'var(--shadow-sm)'};
+                        transition: all 0.2s;">
+                        ${t.label}
+                    </button>
+                `).join('')}
             </div>
 
-            ${renderers.renderActivityLog()}
-
-            <section style="margin-bottom: 3rem;" aria-labelledby="pendingItemsHeading">
-                <h2 id="pendingItemsHeading" style="font-size: 1.75rem; font-weight: 800; margin-bottom: 1.5rem; color: var(--gray-900);">⏳ Pending Items (${pendingItems.length})</h2>
-                ${pendingItems.length === 0 ? `
-                    <div class="card empty-state">
-                        <div class="empty-icon" aria-hidden="true">✅</div>
-                        <p style="font-size: 1.125rem;">No pending items to review</p>
-                        <p style="font-size: 0.95rem; color: var(--gray-500); margin-top: 0.5rem;">All submissions have been processed!</p>
-                    </div>
-                ` : pendingItems.map(item => `
-                    <div class="admin-item-card">
-                        <div style="display: flex; gap: 2rem; flex-wrap: wrap;">
-                            <div style="flex: 1; min-width: 300px;">
-                                <h3 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 1rem; color: var(--gray-900);">${item.itemName}</h3>
-                                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.25rem; font-size: 0.95rem;">
-                                    <div>
-                                        <p style="margin-bottom: 0.5rem;"><strong>📂 Category:</strong> ${item.category}</p>
-                                        <p style="margin-bottom: 0.5rem;"><strong>📍 Location:</strong> ${item.location}</p>
-                                        <p style="margin-bottom: 0.5rem;"><strong>📅 Date:</strong> ${item.date}</p>
-                                    </div>
-                                    <div>
-                                        <p style="margin-bottom: 0.5rem;"><strong>👤 Found by:</strong> ${item.finderName}</p>
-                                        <p style="margin-bottom: 0.5rem;"><strong>📧 Contact:</strong> ${item.finderContact}</p>
-                                    </div>
-                                </div>
-                                <div style="background: var(--gray-50); padding: 1.25rem; border-radius: 0.75rem; margin-bottom: 1.25rem; border: 2px solid var(--gray-200);">
-                                    <p style="font-size: 0.95rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--gray-800);">📝 Description:</p>
-                                    <p style="color: var(--gray-700); line-height: 1.6;">${item.description}</p>
-                                </div>
-                                ${item.image ? `<img src="${item.image}" alt="Photo of ${item.itemName}" style="max-width: 350px; width: 100%; border-radius: 0.75rem; box-shadow: var(--shadow-lg);">` : ''}
-                            </div>
-                            <div style="display: flex; flex-direction: column; gap: 1rem; min-width: 180px;">
-                                <button class="btn btn-success" onclick="app.approveItem(${item.id})" aria-label="Approve ${item.itemName}" style="justify-content: center;">✓ Approve</button>
-                                <button class="btn btn-danger" onclick="app.rejectItem(${item.id})" aria-label="Reject ${item.itemName}" style="justify-content: center;">✕ Reject</button>
-                            </div>
-                        </div>
-                    </div>
-                `).join('')}
-            </section>
-
-            <section style="margin-bottom: 3rem;" aria-labelledby="approvedItemsHeading">
-                <h2 id="approvedItemsHeading" style="font-size: 1.75rem; font-weight: 800; margin-bottom: 1.5rem; color: var(--gray-900);">✅ Approved Items (${approvedItems.length})</h2>
-                ${approvedItems.length === 0 ? `
-                    <div class="card empty-state"><div class="empty-icon" aria-hidden="true">📦</div><p style="font-size: 1.125rem;">No approved items yet</p></div>
-                ` : `
-                    <div class="items-grid">
-                        ${approvedItems.map(item => `
-                            <div class="admin-item-card" style="border-left-color: var(--success);">
-                                <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.75rem;">${item.itemName}</h3>
-                                <p style="color: var(--gray-600); margin-bottom: 0.75rem; font-size: 0.95rem;">📍 ${item.location} • 📅 ${item.date}</p>
-                                <p style="color: var(--gray-600); margin-bottom: 1rem; font-size: 0.9rem;">${item.description.substring(0, 100)}${item.description.length > 100 ? '...' : ''}</p>
-                                ${item.claims && item.claims.length > 0 ? `<div class="badge badge-warning" style="margin-bottom: 1rem;">📧 ${item.claims.length} claim${item.claims.length > 1 ? 's' : ''}</div>` : ''}
-                                <button class="btn btn-danger btn-sm" onclick="app.deleteApprovedItem(${item.id})" aria-label="Delete ${item.itemName}" style="width: 100%; justify-content: center;">🗑️ Delete Item</button>
-                            </div>
-                        `).join('')}
-                    </div>
-                `}
-            </section>
-
-            <section aria-labelledby="claimsHeading">
-                <h2 id="claimsHeading" style="font-size: 1.75rem; font-weight: 800; margin-bottom: 1.5rem; color: var(--gray-900);">📧 Items with Claims (${itemsWithClaims.length})</h2>
-                ${itemsWithClaims.length === 0 ? `
-                    <div class="card empty-state">
-                        <div class="empty-icon" aria-hidden="true">✉️</div>
-                        <p style="font-size: 1.125rem;">No items with pending claims</p>
-                        <p style="font-size: 0.95rem; color: var(--gray-500); margin-top: 0.5rem;">Claims will appear here when students submit them</p>
-                    </div>
-                ` : itemsWithClaims.map(item => `
-                    <div class="admin-item-card" style="border-left-color: var(--purple);">
-                        <h3 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 0.75rem;">${item.itemName}</h3>
-                        <p style="font-size: 0.95rem; color: var(--gray-600); margin-bottom: 1.5rem;">📍 Found at <strong>${item.location}</strong> on <strong>${item.date}</strong></p>
-                        ${item.claims.map(claim => `
-                            <div class="claim-card" style="margin-bottom: 1rem;">
-                                <div style="display: flex; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap;">
-                                    <div style="flex: 1; min-width: 280px;">
-                                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; margin-bottom: 1rem; font-size: 0.9rem;">
-                                            <p><strong>👤 Claimant:</strong> ${claim.claimerName}</p>
-                                            <p><strong>🎓 Student ID:</strong> ${claim.studentId}</p>
-                                            <p style="grid-column: 1 / -1;"><strong>📧 Email:</strong> ${claim.claimerEmail}</p>
-                                        </div>
-                                        <div style="background: white; padding: 1rem; border-radius: 0.75rem; margin-bottom: 0.75rem; border: 2px solid var(--primary-light);">
-                                            <p style="font-size: 0.9rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--primary);">🔍 Verification Details:</p>
-                                            <p style="font-size: 0.9rem; color: var(--gray-700); line-height: 1.6;">${claim.description}</p>
-                                        </div>
-                                        <div class="badge ${claim.status === 'approved' ? 'badge-success' : 'badge-warning'}">
-                                            ${claim.status === 'approved' ? '✅' : '⏳'} Status: ${claim.status.toUpperCase()}
-                                        </div>
-                                    </div>
-                                    ${claim.status === 'pending' ? `
-                                        <div style="display: flex; flex-direction: column; gap: 0.75rem; min-width: 160px;">
-                                            <button class="btn btn-success btn-sm" onclick="app.approveClaim(${item.id}, ${claim.id})" aria-label="Approve claim from ${claim.claimerName}" style="justify-content: center;">✓ Approve & Delete Item</button>
-                                            <button class="btn btn-danger btn-sm" onclick="app.rejectClaim(${item.id}, ${claim.id})" aria-label="Reject claim from ${claim.claimerName}" style="justify-content: center;">✕ Reject Claim</button>
-                                        </div>
-                                    ` : ''}
-                                </div>
-                            </div>
-                        `).join('')}
-                    </div>
-                `).join('')}
-            </section>
+            <!-- Tab Content -->
+            ${tabContent}
         `;
     },
 
@@ -623,24 +663,24 @@ const renderers = {
         });
 
         const topCategories = Object.entries(categoryStats).sort((a, b) => b[1] - a[1]).slice(0, 5);
-        const topLocations = Object.entries(locationStats).sort((a, b) => b[1] - a[1]).slice(0, 5);
+        const topLocations  = Object.entries(locationStats).sort((a, b) => b[1] - a[1]).slice(0, 5);
         const maxCat = Math.max(...topCategories.map(c => c[1]), 1);
         const maxLoc = Math.max(...topLocations.map(l => l[1]), 1);
         const successRate = totalClaims > 0 ? Math.round((approvedClaims / totalClaims) * 100) : 0;
 
         return `
-            <div class="card" style="margin-bottom: 3rem;">
+            <div class="card" style="margin-bottom: 2rem;">
                 <div class="card-body">
-                    <h2 style="font-size: 1.75rem; font-weight: 800; margin-bottom: 2rem;">📊 Analytics Dashboard</h2>
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
+                    <h2 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 1.5rem;">📊 Analytics Dashboard</h2>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 2rem;">
                         <div>
-                            <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1.5rem; color: var(--gray-800);">📂 Items by Category</h3>
+                            <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem; color: var(--gray-800);">📂 Items by Category</h3>
                             ${topCategories.length === 0 ? `<p style="color: var(--gray-500); font-style: italic;">No items yet</p>` :
                             topCategories.map(([cat, count]) => `
-                                <div style="margin-bottom: 1rem;">
-                                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
-                                        <span style="font-weight: 600; color: var(--gray-700);">${cat}</span>
-                                        <span style="font-weight: 700; color: var(--primary);">${count}</span>
+                                <div style="margin-bottom: 0.875rem;">
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.35rem;">
+                                        <span style="font-weight: 600; color: var(--gray-700); font-size: 0.9rem;">${cat}</span>
+                                        <span style="font-weight: 700; color: var(--primary); font-size: 0.9rem;">${count}</span>
                                     </div>
                                     <div style="background: var(--gray-200); height: 8px; border-radius: 1rem; overflow: hidden;">
                                         <div style="background: linear-gradient(90deg, var(--primary) 0%, var(--danger) 100%); height: 100%; width: ${(count/maxCat)*100}%; border-radius: 1rem;"></div>
@@ -649,13 +689,13 @@ const renderers = {
                             `).join('')}
                         </div>
                         <div>
-                            <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1.5rem; color: var(--gray-800);">📍 Top Locations</h3>
+                            <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem; color: var(--gray-800);">📍 Top Locations</h3>
                             ${topLocations.length === 0 ? `<p style="color: var(--gray-500); font-style: italic;">No items yet</p>` :
                             topLocations.map(([loc, count]) => `
-                                <div style="margin-bottom: 1rem;">
-                                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
-                                        <span style="font-weight: 600; color: var(--gray-700);">${loc}</span>
-                                        <span style="font-weight: 700; color: var(--success);">${count}</span>
+                                <div style="margin-bottom: 0.875rem;">
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.35rem;">
+                                        <span style="font-weight: 600; color: var(--gray-700); font-size: 0.9rem;">${loc}</span>
+                                        <span style="font-weight: 700; color: var(--success); font-size: 0.9rem;">${count}</span>
                                     </div>
                                     <div style="background: var(--gray-200); height: 8px; border-radius: 1rem; overflow: hidden;">
                                         <div style="background: linear-gradient(90deg, var(--success) 0%, var(--purple) 100%); height: 100%; width: ${(count/maxLoc)*100}%; border-radius: 1rem;"></div>
@@ -664,19 +704,19 @@ const renderers = {
                             `).join('')}
                         </div>
                         <div>
-                            <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1.5rem; color: var(--gray-800);">🎯 Success Metrics</h3>
-                            <div style="text-align: center; padding: 2rem; background: linear-gradient(135deg, var(--success-light) 0%, #6ee7b7 100%); border-radius: 1rem; margin-bottom: 1rem;">
-                                <div style="font-size: 3rem; font-weight: 900; color: var(--success);">${successRate}%</div>
-                                <div style="font-size: 1rem; font-weight: 600; color: #065f46;">Success Rate</div>
+                            <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem; color: var(--gray-800);">🎯 Success Metrics</h3>
+                            <div style="text-align: center; padding: 1.5rem; background: linear-gradient(135deg, var(--success-light) 0%, #6ee7b7 100%); border-radius: 1rem; margin-bottom: 1rem;">
+                                <div style="font-size: 2.5rem; font-weight: 900; color: var(--success);">${successRate}%</div>
+                                <div style="font-size: 0.9rem; font-weight: 600; color: #065f46;">Success Rate</div>
                             </div>
-                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; font-size: 0.95rem;">
-                                <div style="text-align: center; padding: 1rem; background: var(--gray-50); border-radius: 0.75rem;">
-                                    <div style="font-size: 1.75rem; font-weight: 800; color: var(--primary);">${totalClaims}</div>
-                                    <div style="color: var(--gray-600); font-weight: 600;">Total Claims</div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+                                <div style="text-align: center; padding: 0.875rem; background: var(--gray-50); border-radius: 0.75rem;">
+                                    <div style="font-size: 1.5rem; font-weight: 800; color: var(--primary);">${totalClaims}</div>
+                                    <div style="font-size: 0.8rem; color: var(--gray-600); font-weight: 600;">Total Claims</div>
                                 </div>
-                                <div style="text-align: center; padding: 1rem; background: var(--gray-50); border-radius: 0.75rem;">
-                                    <div style="font-size: 1.75rem; font-weight: 800; color: var(--success);">${approvedClaims}</div>
-                                    <div style="color: var(--gray-600); font-weight: 600;">Reunited</div>
+                                <div style="text-align: center; padding: 0.875rem; background: var(--gray-50); border-radius: 0.75rem;">
+                                    <div style="font-size: 1.5rem; font-weight: 800; color: var(--success);">${approvedClaims}</div>
+                                    <div style="font-size: 0.8rem; color: var(--gray-600); font-weight: 600;">Reunited</div>
                                 </div>
                             </div>
                         </div>
@@ -689,28 +729,36 @@ const renderers = {
     renderActivityLog() {
         const recentActivities = app.activityLog.slice(0, 20);
         return `
-            <div class="card" style="margin-bottom: 3rem;">
+            <div class="card" style="margin-bottom: 2rem;">
                 <div class="card-body">
-                    <h2 style="font-size: 1.75rem; font-weight: 800; margin-bottom: 1.5rem;">📊 Activity Log</h2>
+                    <h2 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 1.25rem;">📋 Activity Log</h2>
                     ${recentActivities.length === 0 ? `
-                        <div class="empty-state"><div class="empty-icon" aria-hidden="true">📋</div><p>No activity recorded yet</p></div>
+                        <div class="empty-state"><div class="empty-icon">📋</div><p>No activity recorded yet</p></div>
                     ` : `
                         <div style="overflow-x: auto;">
                             <table class="claims-table">
-                                <thead><tr><th style="min-width: 150px;">Time</th><th style="min-width: 180px;">Action</th><th>Details</th></tr></thead>
+                                <thead>
+                                    <tr>
+                                        <th style="min-width: 140px;">Time</th>
+                                        <th style="min-width: 120px;">Admin</th>
+                                        <th style="min-width: 160px;">Action</th>
+                                        <th>Details</th>
+                                    </tr>
+                                </thead>
                                 <tbody>
                                     ${recentActivities.map(a => `
                                         <tr>
-                                            <td style="font-size: 0.875rem; color: var(--gray-600);">${new Date(a.timestamp).toLocaleString()}</td>
-                                            <td style="font-weight: 600;">${a.action}</td>
+                                            <td style="font-size: 0.8rem; color: var(--gray-600);">${new Date(a.timestamp).toLocaleString()}</td>
+                                            <td style="font-size: 0.875rem; font-weight: 700; color: var(--primary);">${a.admin || "System"}</td>
+                                            <td style="font-weight: 600; font-size: 0.9rem;">${a.action}</td>
                                             <td style="font-size: 0.875rem; color: var(--gray-600);">${a.details}</td>
                                         </tr>
-                                    `).join('')}
+                                    `).join("")}
                                 </tbody>
                             </table>
                         </div>
-                        <p style="margin-top: 1rem; font-size: 0.875rem; color: var(--gray-500); text-align: center;">
-                            Showing last ${recentActivities.length} activities • Total: ${app.activityLog.length} activities
+                        <p style="margin-top: 0.75rem; font-size: 0.8rem; color: var(--gray-500); text-align: center;">
+                            Showing last ${recentActivities.length} of ${app.activityLog.length} activities
                         </p>
                     `}
                 </div>

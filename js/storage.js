@@ -109,10 +109,24 @@ const storage = {
         for (const entry of log) await this.saveActivityEntry(entry);
     },
 
+    // ── Admins ───────────────────────────────────────────────
+    async loginAdmin(username, password) {
+        const rows = await this.query('admins', {
+            filter: `?username=eq.${encodeURIComponent(username)}&password=eq.${encodeURIComponent(password)}`
+        });
+        if (rows && rows.length > 0) return rows[0];
+        return null;
+    },
+
     // ── User credentials (localStorage — personal per device) ──
     loadCurrentUserEmail()    { return localStorage.getItem('currentUserEmail') || ''; },
     saveCurrentUserEmail(e)   { localStorage.setItem('currentUserEmail', e); },
     loadCurrentStudentId()    { return localStorage.getItem('currentStudentId') || ''; },
     saveCurrentStudentId(id)  { localStorage.setItem('currentStudentId', id); },
-    clearUserCredentials()    { localStorage.removeItem('currentUserEmail'); localStorage.removeItem('currentStudentId'); }
+    clearUserCredentials()    { localStorage.removeItem('currentUserEmail'); localStorage.removeItem('currentStudentId'); },
+
+    // ── Admin session (localStorage) ─────────────────────────
+    loadAdminSession()        { const s = localStorage.getItem('adminSession'); return s ? JSON.parse(s) : null; },
+    saveAdminSession(admin)   { localStorage.setItem('adminSession', JSON.stringify(admin)); },
+    clearAdminSession()       { localStorage.removeItem('adminSession'); }
 };
